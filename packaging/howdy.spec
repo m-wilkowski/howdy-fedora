@@ -4,7 +4,7 @@
 
 Name:           howdy
 Version:        3.0.2
-Release:        3%{?dist}
+Release:        5%{?dist}
 Summary:        Face authentication with an infrared camera
 # howdy: MIT; recorders/v4l2.py: GPL-2.0-or-later OR BSD-3-Clause
 License:        MIT AND (GPL-2.0-or-later OR BSD-3-Clause)
@@ -17,6 +17,10 @@ Source4:        %{models_url}/LICENSE#/dlib-models-LICENSE
 Source5:        helper.py
 Source6:        session-locked
 Source7:        io.github.m_wilkowski.HowdySettings.policy
+Source8:        howdy-settings.py
+Source9:        io.github.m_wilkowski.HowdySettings.desktop
+Source10:       pl.po
+Source11:       enroll.py
 
 BuildRequires:  gcc-c++
 BuildRequires:  meson
@@ -27,6 +31,7 @@ BuildRequires:  pkgconfig(libevdev)
 BuildRequires:  gettext
 BuildRequires:  checkpolicy
 BuildRequires:  selinux-policy-devel
+BuildRequires:  desktop-file-utils
 
 Requires:       %{name}-data = %{version}-%{release}
 Requires:       python3-dlib
@@ -66,10 +71,15 @@ BuildArch:      noarch
 Requires:       %{name} = %{version}-%{release}
 Requires:       polkit
 Requires:       python3
+Requires:       python3-gobject
+Requires:       gtk4
+Requires:       libadwaita
+Requires:       python3-numpy
 
 %description settings
-Turns face unlock on the GNOME lock screen on and off and manages face models
-through a polkit protected helper. Face authentication stays limited to the
+The Face Login window for GNOME: turns face unlock on the lock screen on and
+off, shows the infrared camera, adds and removes face models and tests
+recognition. Changes go through a polkit protected helper. Face authentication stays limited to the
 lock screen: logging in after boot and sudo keep asking for the password.
 
 %prep
@@ -79,6 +89,7 @@ bunzip2 *.dat.bz2
 cp -p %{SOURCE4} .
 
 %build
+msgfmt -c -o howdy-settings.mo %{SOURCE10}
 cd howdy
 %meson \
     -Dpython_path=%{python3} \
@@ -100,6 +111,10 @@ rm %{buildroot}%{_datadir}/selinux/packages/howdy.pp
 %py_byte_compile %{python3} %{buildroot}%{_libdir}/howdy
 install -D -p -m 0755 %{SOURCE5} %{buildroot}%{_libexecdir}/howdy-settings/helper
 install -D -p -m 0755 %{SOURCE6} %{buildroot}%{_libexecdir}/howdy-settings/session-locked
+install -D -p -m 0755 %{SOURCE11} %{buildroot}%{_libexecdir}/howdy-settings/enroll
+install -D -p -m 0755 %{SOURCE8} %{buildroot}%{_bindir}/howdy-settings
+install -D -p -m 0644 howdy-settings.mo %{buildroot}%{_datadir}/locale/pl/LC_MESSAGES/howdy-settings.mo
+desktop-file-install --dir=%{buildroot}%{_datadir}/applications %{SOURCE9}
 install -D -p -m 0644 %{SOURCE7} %{buildroot}%{_datadir}/polkit-1/actions/io.github.m_wilkowski.HowdySettings.policy
 
 %check
@@ -135,10 +150,19 @@ fi
 %{_datadir}/selinux/packages/%{selinuxtype}/howdy.pp.bz2
 
 %files settings
+%{_bindir}/howdy-settings
+%{_datadir}/applications/io.github.m_wilkowski.HowdySettings.desktop
+%{_datadir}/locale/pl/LC_MESSAGES/howdy-settings.mo
 %{_libexecdir}/howdy-settings/
 %{_datadir}/polkit-1/actions/io.github.m_wilkowski.HowdySettings.policy
 
 %changelog
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-5
+- howdy-settings: face models from up to eight views recorded over eight seconds
+
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-4
+- howdy-settings: Face Login window
+
 * Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-3
 - howdy-settings: polkit helper for face unlock on the lock screen
 

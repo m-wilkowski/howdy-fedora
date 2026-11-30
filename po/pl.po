@@ -1,0 +1,124 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: howdy-settings\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Recognised in {:.1f} s"
+msgstr "Rozpoznano w {:.1f} s"
+
+msgid "No face added yet"
+msgstr "Nie dodano jeszcze twarzy"
+
+msgid "Face not recognised"
+msgstr "Nie rozpoznano twarzy"
+
+msgid "Recognition stopped"
+msgstr "Rozpoznawanie przerwane"
+
+msgid "The image is too dark, raise the darkness limit"
+msgstr "Obraz jest za ciemny, podnieś próg ciemności"
+
+msgid "Cannot open the camera"
+msgstr "Nie można otworzyć kamery"
+
+msgid "Infrared"
+msgstr "Podczerwień"
+
+msgid "Colour"
+msgstr "Kolorowa"
+
+msgid "Face Login"
+msgstr "Logowanie twarzą"
+
+msgid ""
+"Unlock the screen by looking at the infrared camera. Your password keeps "
+"working, and logging in after a restart still asks for it."
+msgstr ""
+"Odblokowuj ekran, patrząc w kamerę podczerwieni. Hasło nadal działa, a "
+"logowanie po ponownym uruchomieniu wciąż o nie pyta."
+
+msgid "Face Unlock"
+msgstr "Odblokowanie twarzą"
+
+msgid "On the lock screen"
+msgstr "Na ekranie blokady"
+
+msgid "Add Face"
+msgstr "Dodaj twarz"
+
+msgid "Faces"
+msgstr "Twarze"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Device"
+msgstr "Urządzenie"
+
+msgid "Test Recognition"
+msgstr "Sprawdź rozpoznawanie"
+
+msgid "Advanced"
+msgstr "Zaawansowane"
+
+msgid "Match Tolerance"
+msgstr "Tolerancja dopasowania"
+
+msgid "Lower values accept only closer matches"
+msgstr "Niższa wartość przyjmuje tylko bliższe dopasowania"
+
+msgid "Darkness Limit"
+msgstr "Próg ciemności"
+
+msgid "Raise it when every frame is too dark"
+msgstr "Podnieś, gdy każda klatka jest za ciemna"
+
+msgid "Time Limit"
+msgstr "Limit czasu"
+
+msgid "Seconds to look for a face"
+msgstr "Sekundy na odnalezienie twarzy"
+
+msgid "Added {}"
+msgstr "Dodano {}"
+
+msgid "Remove"
+msgstr "Usuń"
+
+msgid "The change failed"
+msgstr "Zmiana się nie udała"
+
+msgid "Face {}"
+msgstr "Twarz {}"
+
+msgid ""
+"After you confirm, look into the camera and slowly turn your head left, "
+"right, up and down for eight seconds."
+msgstr ""
+"Po zatwierdzeniu patrz w kamerę i przez osiem sekund powoli obracaj głowę w "
+"lewo, w prawo, w górę i w dół."
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Add"
+msgstr "Dodaj"
+
+msgid "Face"
+msgstr "Twarz"
+
+msgid "Face added"
+msgstr "Dodano twarz"
+
+msgid "Look at the camera…"
+msgstr "Patrz w kamerę…"
+
+msgid "Error {}"
+msgstr "Błąd {}"
+
+msgid "No face seen long enough, look at the camera and try again"
+msgstr "Kamera za krótko widziała twarz, spójrz w nią i spróbuj ponownie"
