@@ -2,7 +2,7 @@
 """Privileged helper for the Face Login window, started through pkexec.
 
 It acts only for the user who ran pkexec and accepts a fixed set of commands:
-  enable-unlock | disable-unlock | add LABEL | remove ID | set KEY VALUE
+  enable-unlock | disable-unlock | enroll LABEL | remove ID | set KEY VALUE
 """
 
 import os
@@ -17,6 +17,7 @@ PAM_VENDOR = pathlib.Path("/usr/lib/pam.d/gdm-password")
 MODELS = pathlib.Path("/etc/howdy/models")
 HOWDY = "/usr/bin/howdy"
 LOCK_CHECK = "/usr/libexec/howdy-settings/session-locked"
+ENROLL = "/usr/libexec/howdy-settings/enroll"
 BLOCK = [
     "# howdy-settings: face unlock on the lock screen only",
     f"auth        [success=ignore default=1] pam_exec.so quiet {LOCK_CHECK}",
@@ -123,8 +124,8 @@ def run(user, command, args):
         write_pam(enable(current_pam()))
     elif command == "disable-unlock" and not args:
         write_pam(disable(current_pam()))
-    elif command == "add" and len(args) == 1:
-        howdy("-U", user, "-y", "add", check_label(args[0]))
+    elif command == "enroll" and len(args) == 1:
+        subprocess.run([ENROLL, user, check_label(args[0])], check=True)
         share_models(user)
     elif command == "remove" and len(args) == 1:
         howdy("-U", user, "-y", "remove", check_model_id(args[0]))

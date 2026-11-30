@@ -257,7 +257,8 @@ class Window(Adw.ApplicationWindow):
         status = process.get_exit_status()
         # pkexec exits with 126 when the user cancels the password dialog
         if status not in (0, 126):
-            self.toasts.add_toast(Adw.Toast(title=error.strip() or _("The change failed")))
+            message = error.strip().splitlines()
+            self.toasts.add_toast(Adw.Toast(title=_(message[0]) if message else _("The change failed")))
         self.set_sensitive(True)
         self.refresh()
         self.preview.start(self.device())
@@ -271,13 +272,14 @@ class Window(Adw.ApplicationWindow):
         entry = Gtk.Entry(text=_("Face {}").format(len(read_models()) + 1),
                           max_length=24, activates_default=True)
         dialog = Adw.AlertDialog(heading=_("Add Face"), extra_child=entry, body=_(
-            "After you confirm, look straight into the camera for a few seconds."))
+            "After you confirm, look into the camera and slowly turn your head left, "
+            "right, up and down for eight seconds."))
         dialog.add_response("cancel", _("Cancel"))
         dialog.add_response("add", _("Add"))
         dialog.set_response_appearance("add", Adw.ResponseAppearance.SUGGESTED)
         dialog.set_default_response("add")
         dialog.connect("response", lambda _d, response: response == "add" and self.run_helper(
-            "add", entry.get_text().replace(",", " ").strip() or _("Face"),
+            "enroll", entry.get_text().replace(",", " ").strip() or _("Face"),
             on_done=lambda: self.toasts.add_toast(Adw.Toast(title=_("Face added")))))
         dialog.present(self)
 

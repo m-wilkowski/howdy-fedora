@@ -4,7 +4,7 @@
 
 Name:           howdy
 Version:        3.0.2
-Release:        4%{?dist}
+Release:        5%{?dist}
 Summary:        Face authentication with an infrared camera
 # howdy: MIT; recorders/v4l2.py: GPL-2.0-or-later OR BSD-3-Clause
 License:        MIT AND (GPL-2.0-or-later OR BSD-3-Clause)
@@ -20,6 +20,7 @@ Source7:        io.github.m_wilkowski.HowdySettings.policy
 Source8:        howdy-settings.py
 Source9:        io.github.m_wilkowski.HowdySettings.desktop
 Source10:       pl.po
+Source11:       enroll.py
 
 BuildRequires:  gcc-c++
 BuildRequires:  meson
@@ -73,6 +74,7 @@ Requires:       python3
 Requires:       python3-gobject
 Requires:       gtk4
 Requires:       libadwaita
+Requires:       python3-numpy
 
 %description settings
 The Face Login window for GNOME: turns face unlock on the lock screen on and
@@ -109,6 +111,7 @@ rm %{buildroot}%{_datadir}/selinux/packages/howdy.pp
 %py_byte_compile %{python3} %{buildroot}%{_libdir}/howdy
 install -D -p -m 0755 %{SOURCE5} %{buildroot}%{_libexecdir}/howdy-settings/helper
 install -D -p -m 0755 %{SOURCE6} %{buildroot}%{_libexecdir}/howdy-settings/session-locked
+install -D -p -m 0755 %{SOURCE11} %{buildroot}%{_libexecdir}/howdy-settings/enroll
 install -D -p -m 0755 %{SOURCE8} %{buildroot}%{_bindir}/howdy-settings
 install -D -p -m 0644 howdy-settings.mo %{buildroot}%{_datadir}/locale/pl/LC_MESSAGES/howdy-settings.mo
 desktop-file-install --dir=%{buildroot}%{_datadir}/applications %{SOURCE9}
@@ -154,6 +157,9 @@ fi
 %{_datadir}/polkit-1/actions/io.github.m_wilkowski.HowdySettings.policy
 
 %changelog
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-5
+- howdy-settings: face models from up to eight views recorded over eight seconds
+
 * Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-4
 - howdy-settings: Face Login window
 
