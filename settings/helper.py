@@ -109,6 +109,14 @@ def howdy(*args):
     subprocess.run([HOWDY, *args], check=True)
 
 
+def share_models(user):
+    """Let the owner read their face models, for the window and the recognition test."""
+    path = MODELS / f"{user}.dat"
+    if path.exists():
+        os.chown(path, 0, pwd.getpwnam(user).pw_gid)
+        path.chmod(0o640)
+
+
 def run(user, command, args):
     if command == "enable-unlock" and not args:
         howdy("set", "workaround", "input")
@@ -117,9 +125,10 @@ def run(user, command, args):
         write_pam(disable(current_pam()))
     elif command == "add" and len(args) == 1:
         howdy("-U", user, "-y", "add", check_label(args[0]))
-        (MODELS / f"{user}.dat").chmod(0o644)
+        share_models(user)
     elif command == "remove" and len(args) == 1:
         howdy("-U", user, "-y", "remove", check_model_id(args[0]))
+        share_models(user)
     elif command == "set" and len(args) == 2:
         howdy("set", args[0], check_setting(*args))
     else:
