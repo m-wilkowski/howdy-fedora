@@ -4,7 +4,7 @@
 
 Name:           howdy
 Version:        3.0.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Face authentication with an infrared camera
 # howdy: MIT; recorders/v4l2.py: GPL-2.0-or-later OR BSD-3-Clause
 License:        MIT AND (GPL-2.0-or-later OR BSD-3-Clause)
@@ -14,6 +14,9 @@ Source1:        %{models_url}/shape_predictor_5_face_landmarks.dat.bz2
 Source2:        %{models_url}/dlib_face_recognition_resnet_model_v1.dat.bz2
 Source3:        %{models_url}/mmod_human_face_detector.dat.bz2
 Source4:        %{models_url}/LICENSE#/dlib-models-LICENSE
+Source5:        helper.py
+Source6:        session-locked
+Source7:        io.github.m_wilkowski.HowdySettings.policy
 
 BuildRequires:  gcc-c++
 BuildRequires:  meson
@@ -56,6 +59,19 @@ Requires(post): selinux-policy-%{selinuxtype}
 Lets the login and lock screen, which run in the xdm_t domain, use the
 camera for face authentication.
 
+%package settings
+Summary:        Face login settings for GNOME
+License:        MIT
+BuildArch:      noarch
+Requires:       %{name} = %{version}-%{release}
+Requires:       polkit
+Requires:       python3
+
+%description settings
+Turns face unlock on the GNOME lock screen on and off and manages face models
+through a polkit protected helper. Face authentication stays limited to the
+lock screen: logging in after boot and sudo keep asking for the password.
+
 %prep
 %autosetup -p1
 cp -p %{SOURCE1} %{SOURCE2} %{SOURCE3} .
@@ -82,6 +98,9 @@ bzip2 -c %{buildroot}%{_datadir}/selinux/packages/howdy.pp \
     > %{buildroot}%{_datadir}/selinux/packages/%{selinuxtype}/howdy.pp.bz2
 rm %{buildroot}%{_datadir}/selinux/packages/howdy.pp
 %py_byte_compile %{python3} %{buildroot}%{_libdir}/howdy
+install -D -p -m 0755 %{SOURCE5} %{buildroot}%{_libexecdir}/howdy-settings/helper
+install -D -p -m 0755 %{SOURCE6} %{buildroot}%{_libexecdir}/howdy-settings/session-locked
+install -D -p -m 0644 %{SOURCE7} %{buildroot}%{_datadir}/polkit-1/actions/io.github.m_wilkowski.HowdySettings.policy
 
 %check
 %{python3} -m py_compile %{buildroot}%{_libdir}/howdy/*.py
@@ -115,7 +134,14 @@ fi
 %files selinux
 %{_datadir}/selinux/packages/%{selinuxtype}/howdy.pp.bz2
 
+%files settings
+%{_libexecdir}/howdy-settings/
+%{_datadir}/polkit-1/actions/io.github.m_wilkowski.HowdySettings.policy
+
 %changelog
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-3
+- howdy-settings: polkit helper for face unlock on the lock screen
+
 * Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-2
 - Bash completion without the executable bit
 

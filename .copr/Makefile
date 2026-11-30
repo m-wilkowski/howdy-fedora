@@ -2,4 +2,5 @@
 srpm:
 	dnf -y install rpm-build rpmdevtools
 	spectool -g -C $(outdir) $(spec)
+	cp -p settings/* $(outdir)/
 	rpmbuild -bs --define "_sourcedir $(outdir)" --define "_srcrpmdir $(outdir)" $(spec)
