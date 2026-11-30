@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Face Login
+Name[pl]=Logowanie twarzą
+Comment=Unlock the screen with your face
+Comment[pl]=Odblokowanie ekranu twarzą
+Exec=howdy-settings
+Icon=camera-web
+Categories=Settings;Security;
+Keywords=howdy;face;camera;infrared;unlock;login;
+Keywords[pl]=howdy;twarz;kamera;podczerwień;odblokowanie;logowanie;
+StartupNotify=true
