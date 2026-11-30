@@ -7,14 +7,17 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-msgid "Recognised in {:.1f} s"
-msgstr "Rozpoznano w {:.1f} s"
+msgid "Recognised, score {} with the limit at {}"
+msgstr "Rozpoznano, wynik {} przy progu {}"
 
 msgid "No face added yet"
 msgstr "Nie dodano jeszcze twarzy"
 
-msgid "Face not recognised"
-msgstr "Nie rozpoznano twarzy"
+msgid "Not recognised, best score {} with the limit at {}"
+msgstr "Nie rozpoznano, najlepszy wynik {} przy progu {}"
+
+msgid "No face seen"
+msgstr "Kamera nie widziała twarzy"
 
 msgid "Recognition stopped"
 msgstr "Rozpoznawanie przerwane"
