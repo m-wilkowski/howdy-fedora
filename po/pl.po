@@ -95,8 +95,12 @@ msgstr "Zmiana się nie udała"
 msgid "Face {}"
 msgstr "Twarz {}"
 
-msgid "After you confirm, look straight into the camera for a few seconds."
-msgstr "Po zatwierdzeniu patrz przez kilka sekund prosto w kamerę."
+msgid ""
+"After you confirm, look into the camera and slowly turn your head left, "
+"right, up and down for eight seconds."
+msgstr ""
+"Po zatwierdzeniu patrz w kamerę i przez osiem sekund powoli obracaj głowę w "
+"lewo, w prawo, w górę i w dół."
 
 msgid "Cancel"
 msgstr "Anuluj"
@@ -115,3 +119,6 @@ msgstr "Patrz w kamerę…"
 
 msgid "Error {}"
 msgstr "Błąd {}"
+
+msgid "No face seen long enough, look at the camera and try again"
+msgstr "Kamera za krótko widziała twarz, spójrz w nią i spróbuj ponownie"
