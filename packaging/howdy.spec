@@ -4,7 +4,7 @@
 
 Name:           howdy
 Version:        3.0.2
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        Face authentication with an infrared camera
 # howdy: MIT; recorders/v4l2.py: GPL-2.0-or-later OR BSD-3-Clause
 License:        MIT AND (GPL-2.0-or-later OR BSD-3-Clause)
@@ -157,6 +157,9 @@ fi
 %{_datadir}/polkit-1/actions/io.github.m_wilkowski.HowdySettings.policy
 
 %changelog
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-7
+- howdy-settings: the recognition test shows the match score and the limit
+
 * Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-6
 - howdy-settings: notice and refresh when GDM updates its PAM file
 

@@ -8,13 +8,13 @@ import importlib.util
 import fcntl
 import gettext
 import json
+import locale
 import os
 import pathlib
 import pwd
 import struct
 import sys
 import threading
-import time
 
 import gi
 
@@ -27,8 +27,7 @@ HELPER = "/usr/libexec/howdy-settings/helper"
 CONFIG = pathlib.Path("/etc/howdy/config.ini")
 MODELS = pathlib.Path("/etc/howdy/models")
 CAMERAS = pathlib.Path("/dev/v4l/by-path")
-COMPARE = next(p for p in ("/usr/lib64/howdy/compare.py", "/usr/lib/howdy/compare.py")
-               if os.path.exists(p))
+ENROLL = "/usr/libexec/howdy-settings/enroll"
 USER = pwd.getpwuid(os.getuid()).pw_name
 _loader = importlib.machinery.SourceFileLoader("helper", HELPER)
 pam = importlib.util.module_from_spec(importlib.util.spec_from_loader("helper", _loader))
@@ -36,9 +35,9 @@ _loader.exec_module(pam)
 _ = gettext.translation("howdy-settings", fallback=True).gettext
 
 RESULTS = {
-    0: _("Recognised in {:.1f} s"),
+    0: _("Recognised, score {} with the limit at {}"),
     10: _("No face added yet"),
-    11: _("Face not recognised"),
+    11: _("Not recognised, best score {} with the limit at {}"),
     12: _("Recognition stopped"),
     13: _("The image is too dark, raise the darkness limit"),
     14: _("Cannot open the camera"),
@@ -319,15 +318,19 @@ class Window(Adw.ApplicationWindow):
         self.preview.stop()
         self.test.set_sensitive(False)
         self.test.set_title(_("Look at the camera…"))
-        started = time.monotonic()
-        process = Gio.Subprocess.new([sys.executable, COMPARE, USER], Gio.SubprocessFlags.NONE)
-        process.wait_async(None, self.test_done, started)
+        process = Gio.Subprocess.new([sys.executable, ENROLL, "--score", USER],
+                                     Gio.SubprocessFlags.STDOUT_PIPE)
+        process.communicate_utf8_async(None, None, self.test_done)
 
-    def test_done(self, process, result, started):
-        process.wait_finish(result)
+    def test_done(self, process, result):
+        _ok, output, _err = process.communicate_utf8_finish(result)
         status = process.get_exit_status()
-        text = RESULTS.get(status, _("Error {}")).format(time.monotonic() - started
-                                                         if status == 0 else status)
+        # "score limit", lower is closer; missing when no face was seen
+        numbers = [locale.format_string("%.1f", float(n)) for n in output.split()]
+        if status == 11 and not numbers:
+            text = _("No face seen")
+        else:
+            text = RESULTS.get(status, _("Error {}")).format(*(numbers or [status]))
         self.toasts.add_toast(Adw.Toast(title=text))
         self.test.set_title(_("Test Recognition"))
         self.test.set_sensitive(True)

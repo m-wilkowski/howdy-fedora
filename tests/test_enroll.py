@@ -33,5 +33,14 @@ class PickDiverse(unittest.TestCase):
         self.assertEqual(enroll.pick_diverse(views, count=1, spread=0.05), [point(1, 0)])
 
 
+class Score(unittest.TestCase):
+    def test_score_is_distance_to_nearest_view_times_ten(self):
+        known = [point(0, 0), point(0.3, 0)]
+        self.assertAlmostEqual(enroll.score_of(known, point(0.25, 0)), 0.5)
+
+    def test_identical_view_scores_zero(self):
+        self.assertEqual(enroll.score_of([point(1, 2)], point(1, 2)), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
