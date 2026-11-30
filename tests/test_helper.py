@@ -56,6 +56,15 @@ class PamBlock(unittest.TestCase):
             helper.enable("account required pam_nologin.so\n")
 
 
+class VendorUpdate(unittest.TestCase):
+    def test_copy_made_from_current_vendor_file_is_current(self):
+        self.assertTrue(helper.is_current(helper.enable(GDM_PASSWORD), GDM_PASSWORD))
+
+    def test_copy_is_stale_after_vendor_change(self):
+        updated = GDM_PASSWORD + "session     optional      pam_new.so\n"
+        self.assertFalse(helper.is_current(helper.enable(GDM_PASSWORD), updated))
+
+
 class Arguments(unittest.TestCase):
     def test_label(self):
         self.assertEqual(helper.check_label("Okulary"), "Okulary")

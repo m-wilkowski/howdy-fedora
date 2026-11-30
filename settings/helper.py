@@ -2,7 +2,8 @@
 """Privileged helper for the Face Login window, started through pkexec.
 
 It acts only for the user who ran pkexec and accepts a fixed set of commands:
-  enable-unlock | disable-unlock | enroll LABEL | remove ID | set KEY VALUE
+  enable-unlock | disable-unlock | refresh-unlock | enroll LABEL | remove ID
+  set KEY VALUE
 """
 
 import os
@@ -58,6 +59,12 @@ def disable(text):
     if lines[at:at + len(BLOCK)] != BLOCK:
         raise HelperError(f"{PAM_FILE} was edited by hand, change it yourself")
     return "\n".join(lines[:at] + lines[at + len(BLOCK):]) + "\n"
+
+
+def is_current(copy, vendor):
+    """True when the copy in /etc is the vendor file plus our block, so a GDM
+    update to the vendor file has not been missed."""
+    return copy == enable(vendor)
 
 
 def check_label(label):
@@ -122,6 +129,8 @@ def run(user, command, args):
     if command == "enable-unlock" and not args:
         howdy("set", "workaround", "input")
         write_pam(enable(current_pam()))
+    elif command == "refresh-unlock" and not args:
+        write_pam(enable(PAM_VENDOR.read_text()))
     elif command == "disable-unlock" and not args:
         write_pam(disable(current_pam()))
     elif command == "enroll" and len(args) == 1:

@@ -3,6 +3,8 @@
 
 import configparser
 import datetime
+import importlib.machinery
+import importlib.util
 import fcntl
 import gettext
 import json
@@ -24,12 +26,13 @@ APP_ID = "io.github.m_wilkowski.HowdySettings"
 HELPER = "/usr/libexec/howdy-settings/helper"
 CONFIG = pathlib.Path("/etc/howdy/config.ini")
 MODELS = pathlib.Path("/etc/howdy/models")
-PAM_FILE = pathlib.Path("/etc/pam.d/gdm-password")
-MARKER = "# howdy-settings: face unlock on the lock screen only"
 CAMERAS = pathlib.Path("/dev/v4l/by-path")
 COMPARE = next(p for p in ("/usr/lib64/howdy/compare.py", "/usr/lib/howdy/compare.py")
                if os.path.exists(p))
 USER = pwd.getpwuid(os.getuid()).pw_name
+_loader = importlib.machinery.SourceFileLoader("helper", HELPER)
+pam = importlib.util.module_from_spec(importlib.util.spec_from_loader("helper", _loader))
+_loader.exec_module(pam)
 _ = gettext.translation("howdy-settings", fallback=True).gettext
 
 RESULTS = {
@@ -53,8 +56,13 @@ def read_models():
     return json.loads(path.read_text()) if path.exists() else []
 
 
-def unlock_enabled():
-    return PAM_FILE.exists() and MARKER in PAM_FILE.read_text().splitlines()
+def pam_state():
+    """(enabled, stale): stale when GDM updated its PAM file after our copy was made."""
+    if not pam.PAM_FILE.exists():
+        return False, False
+    copy = pam.PAM_FILE.read_text()
+    enabled = pam.is_enabled(copy)
+    return enabled, enabled and not pam.is_current(copy, pam.PAM_VENDOR.read_text())
 
 
 VIDIOC_ENUM_FMT = 0xC0405602  # _IOWR('V', 2, struct v4l2_fmtdesc)
@@ -197,8 +205,13 @@ class Window(Adw.ApplicationWindow):
         page.add(advanced)
 
         self.toasts.set_child(page)
+        self.banner = Adw.Banner(
+            title=_("The system login settings changed, refresh face unlock"),
+            button_label=_("Refresh"))
+        self.banner.connect("button-clicked", lambda _b: self.run_helper("refresh-unlock"))
         view = Adw.ToolbarView(content=self.toasts)
         view.add_top_bar(Adw.HeaderBar())
+        view.add_top_bar(self.banner)
         self.set_content(view)
 
         self.preview = Preview(self.picture)
@@ -215,8 +228,10 @@ class Window(Adw.ApplicationWindow):
 
     def refresh(self):
         config = read_config()
+        enabled, stale = pam_state()
         with self.unlock.handler_block(self.unlock_handler):
-            self.unlock.set_active(unlock_enabled())
+            self.unlock.set_active(enabled)
+        self.banner.set_revealed(stale)
 
         for row in self.face_rows:
             self.faces.remove(row)

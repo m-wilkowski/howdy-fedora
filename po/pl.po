@@ -122,3 +122,9 @@ msgstr "Błąd {}"
 
 msgid "No face seen long enough, look at the camera and try again"
 msgstr "Kamera za krótko widziała twarz, spójrz w nią i spróbuj ponownie"
+
+msgid "The system login settings changed, refresh face unlock"
+msgstr "Ustawienia logowania w systemie się zmieniły, odśwież odblokowanie twarzą"
+
+msgid "Refresh"
+msgstr "Odśwież"
