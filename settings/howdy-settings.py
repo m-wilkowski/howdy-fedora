@@ -83,7 +83,7 @@ def cameras():
         formats = pixel_formats(node)
         if not formats or node in found:
             continue
-        kind = _("Infrared camera") if formats & MONOCHROME else _("Colour camera")
+        kind = _("Infrared") if formats & MONOCHROME else _("Colour")
         found[node] = (not formats & MONOCHROME, str(path), f"{kind} ({node.name})")
     return [(path, name) for _rgb, path, name in sorted(found.values())]
 

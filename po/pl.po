@@ -25,11 +25,11 @@ msgstr "Obraz jest za ciemny, podnieś próg ciemności"
 msgid "Cannot open the camera"
 msgstr "Nie można otworzyć kamery"
 
-msgid "Infrared camera"
-msgstr "Kamera podczerwieni"
+msgid "Infrared"
+msgstr "Podczerwień"
 
-msgid "Colour camera"
-msgstr "Kamera kolorowa"
+msgid "Colour"
+msgstr "Kolorowa"
 
 msgid "Face Login"
 msgstr "Logowanie twarzą"
