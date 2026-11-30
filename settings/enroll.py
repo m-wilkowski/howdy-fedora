@@ -14,7 +14,7 @@ import time
 
 import numpy as np
 
-HOWDY_DIR = next(p for p in ("/usr/lib64/howdy", "/usr/lib/howdy") if pathlib.Path(p).is_dir())
+HOWDY_DIRS = ["/usr/lib64/howdy", "/usr/lib/howdy"]
 SECONDS = 8
 MIN_VIEWS = 5
 
@@ -35,7 +35,6 @@ def pick_diverse(views, count=8, spread=0.05):
 
 
 def record(config):
-    sys.path.insert(0, HOWDY_DIR)
     import dlib  # noqa: E402  dlib before OpenCV, as Howdy does
     import cv2
     import paths_factory
@@ -70,7 +69,7 @@ def record(config):
 
 
 def main(user, label):
-    sys.path.insert(0, HOWDY_DIR)
+    sys.path[:0] = HOWDY_DIRS
     import paths_factory
 
     config = configparser.ConfigParser()
