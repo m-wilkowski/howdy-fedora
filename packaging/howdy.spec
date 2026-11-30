@@ -1,0 +1,123 @@
+%global models_commit fd81b6308a6a73d4ce08859eb2f4b628a21e27a2
+%global models_url    https://github.com/davisking/dlib-models/raw/%{models_commit}
+%global selinuxtype   targeted
+
+Name:           howdy
+Version:        3.0.2
+Release:        2%{?dist}
+Summary:        Face authentication with an infrared camera
+# howdy: MIT; recorders/v4l2.py: GPL-2.0-or-later OR BSD-3-Clause
+License:        MIT AND (GPL-2.0-or-later OR BSD-3-Clause)
+URL:            https://github.com/boltgolt/howdy
+Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
+Source1:        %{models_url}/shape_predictor_5_face_landmarks.dat.bz2
+Source2:        %{models_url}/dlib_face_recognition_resnet_model_v1.dat.bz2
+Source3:        %{models_url}/mmod_human_face_detector.dat.bz2
+Source4:        %{models_url}/LICENSE#/dlib-models-LICENSE
+
+BuildRequires:  gcc-c++
+BuildRequires:  meson
+BuildRequires:  python3-devel
+BuildRequires:  pam-devel
+BuildRequires:  pkgconfig(INIReader)
+BuildRequires:  pkgconfig(libevdev)
+BuildRequires:  gettext
+BuildRequires:  checkpolicy
+BuildRequires:  selinux-policy-devel
+
+Requires:       %{name}-data = %{version}-%{release}
+Requires:       python3-dlib
+Requires:       python3-numpy
+Requires:       python3-opencv
+Requires:       (%{name}-selinux = %{version}-%{release} if selinux-policy-%{selinuxtype})
+
+%description
+Howdy recognises your face with an infrared camera and lets you log in or
+unlock the screen without typing a password. It is a PAM module, so it works
+wherever PAM asks for a password. The package does not change the PAM
+configuration: you choose where face authentication is used.
+
+%package data
+Summary:        dlib face models used by Howdy
+License:        CC0-1.0
+BuildArch:      noarch
+
+%description data
+Face detection, landmark and recognition models from the dlib-models project,
+used by Howdy.
+
+%package selinux
+Summary:        SELinux policy module for Howdy
+BuildArch:      noarch
+Requires:       selinux-policy-%{selinuxtype}
+Requires(post): selinux-policy-%{selinuxtype}
+
+%description selinux
+Lets the login and lock screen, which run in the xdm_t domain, use the
+camera for face authentication.
+
+%prep
+%autosetup -p1
+cp -p %{SOURCE1} %{SOURCE2} %{SOURCE3} .
+bunzip2 *.dat.bz2
+cp -p %{SOURCE4} .
+
+%build
+cd howdy
+%meson \
+    -Dpython_path=%{python3} \
+    -Dinstall_selinux_module=true
+%meson_build
+
+%install
+cd howdy
+%meson_install
+cd ..
+install -p -m 0644 *.dat %{buildroot}%{_datadir}/dlib-data/
+chmod 0644 %{buildroot}%{_datadir}/bash-completion/completions/howdy
+rm %{buildroot}%{_datadir}/dlib-data/install.sh %{buildroot}%{_datadir}/dlib-data/Readme.md
+install -d %{buildroot}%{_sysconfdir}/howdy/models
+install -d %{buildroot}%{_datadir}/selinux/packages/%{selinuxtype}
+bzip2 -c %{buildroot}%{_datadir}/selinux/packages/howdy.pp \
+    > %{buildroot}%{_datadir}/selinux/packages/%{selinuxtype}/howdy.pp.bz2
+rm %{buildroot}%{_datadir}/selinux/packages/howdy.pp
+%py_byte_compile %{python3} %{buildroot}%{_libdir}/howdy
+
+%check
+%{python3} -m py_compile %{buildroot}%{_libdir}/howdy/*.py
+test -x %{buildroot}%{_bindir}/howdy
+
+%post selinux
+%selinux_modules_install -s %{selinuxtype} %{_datadir}/selinux/packages/%{selinuxtype}/howdy.pp.bz2
+
+%postun selinux
+if [ $1 -eq 0 ]; then
+    %selinux_modules_uninstall -s %{selinuxtype} howdy
+fi
+
+%files
+%license LICENSE
+%doc README.md
+%{_bindir}/howdy
+%{_libdir}/security/pam_howdy.so
+%{_libdir}/howdy/
+%{_datadir}/howdy/
+%{_datadir}/bash-completion/completions/howdy
+%{_mandir}/man1/howdy.1*
+%dir %{_sysconfdir}/howdy
+%dir %{_sysconfdir}/howdy/models
+%attr(0644,root,root) %config(noreplace) %{_sysconfdir}/howdy/config.ini
+
+%files data
+%license dlib-models-LICENSE
+%{_datadir}/dlib-data/
+
+%files selinux
+%{_datadir}/selinux/packages/%{selinuxtype}/howdy.pp.bz2
+
+%changelog
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-2
+- Bash completion without the executable bit
+
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-1
+- First package
