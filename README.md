@@ -12,12 +12,33 @@ are CC0.
 
 ```
 sudo dnf copr enable m-wilkowski/howdy
-sudo dnf install howdy
+sudo dnf install howdy howdy-settings
 ```
 
-The package installs Howdy but does not enable it in PAM.
+The packages install Howdy but do not enable it in PAM. Turn it on in the
+Face Login window, or by hand as described in [Manual setup](#manual-setup).
 
-## Set up
+## Face Login window
+
+![Face Login window](docs/face-login.png)
+
+`howdy-settings` adds **Face Login** to the app grid. In it you can:
+
+- turn on face unlock for the GNOME lock screen. The first login after a
+  restart, `sudo` and polkit keep asking for the password, so GNOME Keyring
+  unlocks as usual. The password field shows up at once and Howdy looks for
+  your face in parallel;
+- add a face: the window records for eight seconds while you turn your head
+  and keeps up to eight different frames, where `howdy add` keeps one;
+- pick the camera, with infrared cameras listed first, and watch its preview;
+- test recognition and see the match score next to the limit;
+- change the match tolerance, the darkness limit and the time limit.
+
+Changes go through a helper that asks for the administrator password. When a
+GDM update replaces `/usr/lib/pam.d/gdm-password`, the window offers to
+refresh face unlock.
+
+## Manual setup
 
 1. Find the infrared camera. It is usually the node that offers a greyscale
    (`GREY`) format:
@@ -58,4 +79,5 @@ face does not unlock GNOME Keyring.
 - `howdy`: the PAM module, command line tool and recognition scripts.
 - `howdy-data`: dlib face models (CC0).
 - `howdy-selinux`: lets the login and lock screen use the camera.
+- `howdy-settings`: the Face Login window for GNOME.
 - `python3-dlib`: dlib built without CUDA and GUI support.
