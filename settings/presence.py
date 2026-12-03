@@ -217,7 +217,7 @@ class Daemon:
         print("warn", flush=True)
         hints = {"desktop-entry": self.GLib.Variant("s", DESKTOP_ID), "urgency": self.GLib.Variant("y", 2)}
         args = self.GLib.Variant("(susssasa{sv}i)", (
-            _("Face Login"), 0, "", _("Locking the Screen"), _("You seem to have stepped away"),
+            _("Face Login"), 0, "", _("Locking the Screen"), _("The camera no longer sees your face"),
             ["default", _("Keep Unlocked"), "keep", _("Keep Unlocked")], hints, -1))
         self.notification = self.call("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
                                       "Notify", args)[0]

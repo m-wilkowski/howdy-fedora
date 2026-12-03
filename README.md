@@ -28,6 +28,12 @@ Face Login window, or by hand as described in [Manual setup](#manual-setup).
   restart, `sudo` and polkit keep asking for the password, so GNOME Keyring
   unlocks as usual. The password field shows up at once and Howdy looks for
   your face in parallel;
+- lock the screen when you walk away. When you stop typing, the infrared
+  camera looks for your face now and then, less often the longer it sees
+  you; when your face is gone, a notification gives you ten seconds before
+  the screen locks. Only your face counts, a closed privacy shutter pauses
+  it, and no frame is ever stored. It runs as the `howdy-presence` user
+  service;
 - add a face: the window records for eight seconds while you turn your head
   and keeps up to eight different frames, where `howdy add` keeps one;
 - pick the camera, with infrared cameras listed first, and watch its preview;

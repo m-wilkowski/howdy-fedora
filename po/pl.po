@@ -131,3 +131,18 @@ msgstr "Ustawienia logowania w systemie się zmieniły, odśwież odblokowanie t
 
 msgid "Refresh"
 msgstr "Odśwież"
+
+msgid "Lock When Away"
+msgstr "Blokada po odejściu"
+
+msgid "Lock the screen when you leave"
+msgstr "Blokuje ekran, gdy odejdziesz od komputera"
+
+msgid "Locking the Screen"
+msgstr "Blokowanie ekranu"
+
+msgid "The camera no longer sees your face"
+msgstr "Kamera nie widzi już Twojej twarzy"
+
+msgid "Keep Unlocked"
+msgstr "Nie blokuj"
