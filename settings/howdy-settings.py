@@ -28,6 +28,7 @@ CONFIG = pathlib.Path("/etc/howdy/config.ini")
 MODELS = pathlib.Path("/etc/howdy/models")
 CAMERAS = pathlib.Path("/dev/v4l/by-path")
 ENROLL = "/usr/libexec/howdy-settings/enroll"
+PRESENCE = "howdy-presence.service"
 USER = pwd.getpwuid(os.getuid()).pw_name
 _loader = importlib.machinery.SourceFileLoader("helper", HELPER)
 pam = importlib.util.module_from_spec(importlib.util.spec_from_loader("helper", _loader))
@@ -53,6 +54,13 @@ def read_config():
 def read_models():
     path = MODELS / f"{USER}.dat"
     return json.loads(path.read_text()) if path.exists() else []
+
+
+def away_lock_enabled():
+    process = Gio.Subprocess.new(["systemctl", "--user", "is-enabled", PRESENCE],
+                                 Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE)
+    _ok, output, _err = process.communicate_utf8(None, None)
+    return output.strip() == "enabled"
 
 
 def pam_state():
@@ -162,6 +170,10 @@ class Window(Adw.ApplicationWindow):
         self.unlock = Adw.SwitchRow(title=_("Face Unlock"), subtitle=_("On the lock screen"))
         self.unlock_handler = self.unlock.connect("notify::active", self.on_unlock)
         unlock.add(self.unlock)
+        self.away = Adw.SwitchRow(title=_("Lock When Away"),
+                                  subtitle=_("Lock the screen when you leave"))
+        self.away_handler = self.away.connect("notify::active", self.on_away)
+        unlock.add(self.away)
         page.add(unlock)
 
         add = Gtk.Button(child=Adw.ButtonContent(icon_name="list-add-symbolic",
@@ -231,6 +243,8 @@ class Window(Adw.ApplicationWindow):
         with self.unlock.handler_block(self.unlock_handler):
             self.unlock.set_active(enabled)
         self.banner.set_revealed(stale)
+        with self.away.handler_block(self.away_handler):
+            self.away.set_active(away_lock_enabled())
 
         for row in self.face_rows:
             self.faces.remove(row)
@@ -241,6 +255,8 @@ class Window(Adw.ApplicationWindow):
                                             css_classes=["dim-label"])]
         for row in self.face_rows:
             self.faces.add(row)
+        # It looks for your face, so it needs one; switching it off stays possible
+        self.away.set_sensitive(bool(models) or self.away.get_active())
 
         current = config.get("video", "device_path", fallback="none")
         paths = [path for path, _name in self.devices]
@@ -281,6 +297,19 @@ class Window(Adw.ApplicationWindow):
 
     def on_unlock(self, row, _param):
         self.run_helper("enable-unlock" if row.get_active() else "disable-unlock")
+
+    def on_away(self, row, _param):
+        row.set_sensitive(False)
+        command = "enable" if row.get_active() else "disable"
+        process = Gio.Subprocess.new(["systemctl", "--user", command, "--now", PRESENCE],
+                                     Gio.SubprocessFlags.STDERR_PIPE)
+        process.communicate_utf8_async(None, None, self.away_done)
+
+    def away_done(self, process, result):
+        _ok, _out, _err = process.communicate_utf8_finish(result)
+        if process.get_exit_status() != 0:
+            self.toasts.add_toast(Adw.Toast(title=_("The change failed")))
+        self.refresh()
 
     def on_add(self, _button):
         entry = Gtk.Entry(text=_("Face {}").format(len(read_models()) + 1),
