@@ -4,7 +4,7 @@
 
 Name:           howdy
 Version:        3.0.2
-Release:        8%{?dist}
+Release:        9%{?dist}
 Summary:        Face authentication with an infrared camera
 # howdy: MIT; recorders/v4l2.py: GPL-2.0-or-later OR BSD-3-Clause
 License:        MIT AND (GPL-2.0-or-later OR BSD-3-Clause)
@@ -163,6 +163,9 @@ fi
 %{_userunitdir}/howdy-presence.service
 
 %changelog
+* Thu Dec 03 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-9
+- howdy-settings: Lock When Away switch in the Face Login window, Polish translation
+
 * Thu Dec 03 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-8
 - howdy-settings: lock the screen when the owner's face leaves the camera
 
