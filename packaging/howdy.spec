@@ -4,7 +4,7 @@
 
 Name:           howdy
 Version:        3.0.2
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Face authentication with an infrared camera
 # howdy: MIT; recorders/v4l2.py: GPL-2.0-or-later OR BSD-3-Clause
 License:        MIT AND (GPL-2.0-or-later OR BSD-3-Clause)
@@ -23,6 +23,7 @@ Source10:       pl.po
 Source11:       enroll.py
 Source12:       presence.py
 Source13:       howdy-presence.service
+Source14:       io.github.m_wilkowski.HowdySettings.svg
 
 BuildRequires:  gcc-c++
 BuildRequires:  meson
@@ -120,6 +121,7 @@ install -D -p -m 0644 %{SOURCE13} %{buildroot}%{_userunitdir}/howdy-presence.ser
 install -D -p -m 0755 %{SOURCE8} %{buildroot}%{_bindir}/howdy-settings
 install -D -p -m 0644 howdy-settings.mo %{buildroot}%{_datadir}/locale/pl/LC_MESSAGES/howdy-settings.mo
 desktop-file-install --dir=%{buildroot}%{_datadir}/applications %{SOURCE9}
+install -D -p -m 0644 %{SOURCE14} %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.m_wilkowski.HowdySettings.svg
 install -D -p -m 0644 %{SOURCE7} %{buildroot}%{_datadir}/polkit-1/actions/io.github.m_wilkowski.HowdySettings.policy
 
 %check
@@ -157,12 +159,16 @@ fi
 %files settings
 %{_bindir}/howdy-settings
 %{_datadir}/applications/io.github.m_wilkowski.HowdySettings.desktop
+%{_datadir}/icons/hicolor/scalable/apps/io.github.m_wilkowski.HowdySettings.svg
 %{_datadir}/locale/pl/LC_MESSAGES/howdy-settings.mo
 %{_libexecdir}/howdy-settings/
 %{_datadir}/polkit-1/actions/io.github.m_wilkowski.HowdySettings.policy
 %{_userunitdir}/howdy-presence.service
 
 %changelog
+* Thu Dec 03 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-10
+- howdy-settings: application icon
+
 * Thu Dec 03 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-9
 - howdy-settings: Lock When Away switch in the Face Login window, Polish translation
 
