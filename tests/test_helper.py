@@ -51,6 +51,16 @@ class PamBlock(unittest.TestCase):
         self.assertIn(helper.LOCK_CHECK, helper.BLOCK[1])
         self.assertTrue(helper.BLOCK[2].split()[1:] == ["sufficient", "pam_howdy.so"])
 
+    def test_lock_check_failure_stays_out_of_the_journal(self):
+        # At login the check fails on purpose, and pam_exec logged it as an error each time.
+        self.assertIn("quiet_log", helper.BLOCK[1].split())
+
+    def test_disable_removes_block_from_before_quiet_log(self):
+        old = [helper.BLOCK[0], helper.BLOCK[1].replace(" quiet_log", ""), helper.BLOCK[2]]
+        lines = GDM_PASSWORD.splitlines()
+        text = "\n".join(lines[:1] + old + lines[1:]) + "\n"
+        self.assertEqual(helper.disable(text), GDM_PASSWORD)
+
     def test_no_auth_line_is_an_error(self):
         with self.assertRaises(helper.HelperError):
             helper.enable("account required pam_nologin.so\n")
