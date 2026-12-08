@@ -21,9 +21,11 @@ LOCK_CHECK = "/usr/libexec/howdy-settings/session-locked"
 ENROLL = "/usr/libexec/howdy-settings/enroll"
 BLOCK = [
     "# howdy-settings: face unlock on the lock screen only",
-    f"auth        [success=ignore default=1] pam_exec.so quiet {LOCK_CHECK}",
+    f"auth        [success=ignore default=1] pam_exec.so quiet quiet_log {LOCK_CHECK}",
     "auth        sufficient    pam_howdy.so",
 ]
+# Block written up to 3.0.2-10, which logged every login as a failed lock check.
+OLD_BLOCK = [BLOCK[0], BLOCK[1].replace(" quiet_log", ""), BLOCK[2]]
 SETTINGS = {
     "certainty": (float, 1.0, 6.0),
     "dark_threshold": (int, 0, 100),
@@ -56,7 +58,7 @@ def disable(text):
     if BLOCK[0] not in lines:
         return text
     at = lines.index(BLOCK[0])
-    if lines[at:at + len(BLOCK)] != BLOCK:
+    if lines[at:at + len(BLOCK)] not in (BLOCK, OLD_BLOCK):
         raise HelperError(f"{PAM_FILE} was edited by hand, change it yourself")
     return "\n".join(lines[:at] + lines[at + len(BLOCK):]) + "\n"
 
