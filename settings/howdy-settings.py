@@ -231,7 +231,15 @@ class Window(Adw.ApplicationWindow):
         for key, spin in self.spins.items():
             spin.connect("notify::value", self.on_spin, key)
         self.connect("close-request", lambda *_a: self.preview.stop())
+        # The lock screen needs the camera, so the preview runs only while the window is in front
+        self.connect("notify::is-active", self.on_active)
         self.preview.start(self.device())
+
+    def on_active(self, _window, _param):
+        if not self.is_active():
+            self.preview.stop()
+        elif self.get_sensitive() and self.test.get_sensitive():
+            self.preview.start(self.device())
 
     def device(self):
         selected = self.camera.get_selected()
