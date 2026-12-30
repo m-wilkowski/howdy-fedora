@@ -4,7 +4,7 @@
 
 Name:           howdy
 Version:        3.0.2
-Release:        12%{?dist}
+Release:        13%{?dist}
 Summary:        Face authentication with an infrared camera
 # howdy: MIT; recorders/v4l2.py: GPL-2.0-or-later OR BSD-3-Clause
 License:        MIT AND (GPL-2.0-or-later OR BSD-3-Clause)
@@ -24,6 +24,7 @@ Source11:       enroll.py
 Source12:       presence.py
 Source13:       howdy-presence.service
 Source14:       io.github.m_wilkowski.HowdySettings.svg
+Patch0:         howdy-log-score.patch
 
 BuildRequires:  gcc-c++
 BuildRequires:  meson
@@ -166,6 +167,9 @@ fi
 %{_userunitdir}/howdy-presence.service
 
 %changelog
+* Wed Dec 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-13
+- Log the best match score of every face check
+
 * Tue Dec 08 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 3.0.2-12
 - howdy-settings: camera preview pauses while the window is in the background, so the lock screen can use the camera
 

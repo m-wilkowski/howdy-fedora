@@ -2,5 +2,5 @@
 srpm:
 	dnf -y install rpm-build rpmdevtools
 	spectool -g -C $(outdir) $(spec)
-	cp -p settings/* po/pl.po $(outdir)/
+	cp -p settings/* po/pl.po packaging/*.patch $(outdir)/
 	rpmbuild -bs --define "_sourcedir $(outdir)" --define "_srcrpmdir $(outdir)" $(spec)

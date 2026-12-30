@@ -1,0 +1,59 @@
+--- a/howdy/src/compare.py
++++ b/howdy/src/compare.py
+@@ -19,7 +19,9 @@
+ from datetime import timezone, datetime
+ import atexit
+ import subprocess
++import signal
+ import snapshot
++import syslog
+ import numpy as np
+ import _thread as thread
+ import paths_factory
+@@ -40,6 +42,20 @@
+ 		sys.exit(code)
+ 
+ 
++def log_result(result):
++	"""Write the outcome and the best match score to the system log"""
++	score = "no face found" if lowest_certainty == 10 else "best score %.2f" % (lowest_certainty * 10)
++	syslog.syslog(syslog.LOG_INFO, "%s: %s, limit %.2f, %d frames, %d too dark" % (
++		result, score, video_certainty * 10, valid_frames, dark_tries))
++
++
++def stopped(signum, stack):
++	"""Log the score when the PAM module stops the scan because a password was entered"""
++	log_result("Stopped")
++	signal.signal(signum, signal.SIG_DFL)
++	os.kill(os.getpid(), signum)
++
++
+ def init_detector(lock):
+ 	"""Start face detector, encoder and predictor in a new thread"""
+ 	global face_detector, pose_predictor, face_encoder
+@@ -220,6 +236,8 @@
+ valid_frames = 0
+ timings["fr"] = time.monotonic()
+ dark_running_total = 0
++syslog.openlog("howdy", 0, syslog.LOG_AUTHPRIV)
++signal.signal(signal.SIGTERM, stopped)
+ 
+ while True:
+ 	# Increment the frame count every loop
+@@ -234,6 +252,8 @@
+ 
+ 	# Stop if we've exceeded the time limit
+ 	if time.monotonic() - timings["fr"] > timeout:
++		log_result("Timeout")
++
+ 		# Create a timeout snapshot if enabled
+ 		if save_failed:
+ 			make_snapshot(_("FAILED"))
+@@ -315,6 +335,7 @@
+ 		if 0 < match < video_certainty:
+ 			timings["tt"] = time.monotonic() - timings["st"]
+ 			timings["fl"] = time.monotonic() - timings["fr"]
++			log_result("Match")
+ 
+ 			# If set to true in the config, print debug text
+ 			if end_report:

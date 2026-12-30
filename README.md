@@ -80,6 +80,20 @@ A recognised face is more convenient than a password, not more secure: a
 similar-looking person or a good infrared photo may be enough. Logging in by
 face does not unlock GNOME Keyring.
 
+## When your face stops matching
+
+Every check writes its best score to the journal, and the face is accepted
+when the score is under the limit:
+
+```
+$ journalctl -t howdy
+Match: best score 1.13, limit 3.00, 1 frames, 0 too dark
+Timeout: best score 5.63, limit 3.00, 12 frames, 0 too dark
+```
+
+`Stopped` means that you entered the password first. If the score keeps
+getting closer to the limit, add another face model.
+
 ## Packages
 
 - `howdy`: the PAM module, command line tool and recognition scripts.
